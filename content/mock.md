@@ -358,3 +358,242 @@ def hedge(positions, betas, index_price, multiplier):
     return -round(exposure / (index_price * multiplier))
 ```
 > talk: What risk is left after this hedge? :: Risk specific to each company, error in the betas, which change over time, and the part of a contract you can't trade.
+
+## problem expand-text | Expand a pattern
+In a compact order format, `3[ab]` means `ababab`, and brackets can be nested: `2[a3[b]]` is `abbbabbb`. Write `expand(text)`. The input is always valid, and digits are only ever repeat counts.
+> track: algo
+> minutes: 20
+```python starter
+def expand(text):
+    pass
+```
+```python tests
+expand("3[ab]") ==> "ababab"
+expand("2[a3[b]]") ==> "abbbabbb"
+expand("x2[y]z") ==> "xyyz"
+expand("10[a]") ==> "aaaaaaaaaa"
+expand("") ==> ""
+expand("0[abc]d") ==> "d"
+```
+```python solution
+def expand(text):
+    stack, current, times = [], "", 0
+    for ch in text:
+        if ch.isdigit():
+            times = times * 10 + int(ch)
+        elif ch == "[":
+            stack.append((current, times))
+            current, times = "", 0
+        elif ch == "]":
+            before, n = stack.pop()
+            current = before + current * n
+        else:
+            current += ch
+    return current
+```
+> talk: What told you to use a stack? :: The brackets are nested, and the most recent one to open is the first to close.
+
+## problem few-names | Longest run with few names
+Write `longest_run(symbols, k)` that returns the length of the longest stretch of neighbouring trades that uses **at most** `k` different symbols.
+> track: algo
+> minutes: 20
+```python starter
+def longest_run(symbols, k):
+    pass
+```
+```python tests
+longest_run(["A", "B", "A", "C", "A", "C", "C"], 2) ==> 5
+longest_run(["A", "B", "C"], 1) ==> 1
+longest_run([], 2) ==> 0
+longest_run(["A", "A"], 0) ==> 0
+longest_run(["A", "B"], 5) ==> 2
+import time
+big = [i % 1000 for i in range(200_000)]
+t = time.perf_counter()
+longest_run(big, 999) ==> 999
+time.perf_counter() - t < 2 ==> True
+```
+```python solution
+def longest_run(symbols, k):
+    counts, left, best = {}, 0, 0
+    for right, s in enumerate(symbols):
+        counts[s] = counts.get(s, 0) + 1
+        while len(counts) > k:
+            old = symbols[left]
+            counts[old] -= 1
+            if counts[old] == 0:
+                del counts[old]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+```
+> talk: Why delete a symbol when its count reaches 0? :: The number of keys is how I count different symbols. A key left at 0 would still be counted.
+
+## problem slowest-feed | Slowest feed that keeps up
+You have several files with the row counts in `files`, and `hours` hours. Each hour you load up to `speed` rows from **one** file. If the file has fewer rows left, the rest of that hour is wasted. Write `min_speed(files, hours)` that returns the smallest whole-number speed that finishes in time. `hours` is at least the number of files.
+> track: algo
+> minutes: 20
+```python starter
+def min_speed(files, hours):
+    pass
+```
+```python tests
+min_speed([3, 6, 7, 11], 8) ==> 4
+min_speed([30, 11, 23, 4, 20], 5) ==> 30
+min_speed([30, 11, 23, 4, 20], 6) ==> 23
+min_speed([1], 10) ==> 1
+min_speed([1_000_000_000], 2) ==> 500_000_000
+```
+```python solution
+def min_speed(files, hours):
+    low, high = 1, max(files)
+    while low < high:
+        mid = (low + high) // 2
+        needed = sum((rows + mid - 1) // mid for rows in files)   # round up
+        if needed <= hours:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+```
+> talk: Why is binary search valid here? :: A faster speed never needs more hours, so there's one edge between too slow and fast enough.
+
+## problem desks-needed | Meeting rooms
+`meetings` is a list of `(start, end)`. A room is free again exactly when a meeting ends. Write `rooms(meetings)` that returns the fewest rooms that can hold them all.
+> track: algo
+> minutes: 20
+```python starter
+def rooms(meetings):
+    pass
+```
+```python tests
+rooms([(0, 30), (5, 10), (15, 20)]) ==> 2
+rooms([(1, 2), (2, 3)]) ==> 1
+rooms([]) ==> 0
+rooms([(1, 10), (2, 9), (3, 8)]) ==> 3
+rooms([(5, 8), (1, 4), (3, 6)]) ==> 2
+```
+```python solution
+import heapq
+
+def rooms(meetings):
+    ends = []                        # when each room in use becomes free
+    for start, end in sorted(meetings):
+        if ends and ends[0] <= start:
+            heapq.heapreplace(ends, end)
+        else:
+            heapq.heappush(ends, end)
+    return len(ends)
+```
+> talk: Why does the heap hold end times? :: The only question for a new meeting is whether the room that frees up first is free yet. That's the smallest end time.
+
+## problem batch-time | Overnight batch
+Overnight jobs can run side by side, but some must wait for others. `minutes` maps each job to how long it takes. `needs` is a list of `(job, waits_for)`. Write `finish_time(minutes, needs)` that returns when the last job finishes if everything starts as early as possible. Return `None` if the jobs wait for each other in a circle.
+> track: algo
+> minutes: 25
+```python starter
+def finish_time(minutes, needs):
+    pass
+```
+```python tests
+finish_time({"prices": 10, "trades": 25, "risk": 30, "report": 5}, [("risk", "prices"), ("risk", "trades"), ("report", "risk")]) ==> 60
+finish_time({"a": 5, "b": 9}, []) ==> 9
+finish_time({"a": 1, "b": 1}, [("a", "b"), ("b", "a")]) ==> None
+finish_time({}, []) ==> 0
+finish_time({"a": 3, "b": 4, "c": 10, "d": 1}, [("b", "a"), ("d", "b"), ("d", "c")]) ==> 11
+```
+```python solution
+from collections import deque
+
+def finish_time(minutes, needs):
+    waiting = {job: 0 for job in minutes}
+    unlocks = {job: [] for job in minutes}
+    for job, first in needs:
+        waiting[job] += 1
+        unlocks[first].append(job)
+    start = {job: 0 for job in minutes}
+    ready = deque(job for job in minutes if waiting[job] == 0)
+    done = latest = 0
+    while ready:
+        job = ready.popleft()
+        done += 1
+        end = start[job] + minutes[job]
+        latest = max(latest, end)
+        for later in unlocks[job]:
+            start[later] = max(start[later], end)
+            waiting[later] -= 1
+            if waiting[later] == 0:
+                ready.append(later)
+    return latest if done == len(minutes) else None
+```
+> talk: How would you find which jobs to speed up? :: Work out the chain that sets the finish time, called the critical path. Speeding up any other job changes nothing.
+
+## problem cooldown | Trade with a waiting day
+You can hold at most one share. After you **sell**, you must wait one full day before buying again. Write `best_profit(prices)` that returns the most you can make. Any number of trades is allowed.
+> track: algo
+> minutes: 25
+```python starter
+def best_profit(prices):
+    pass
+```
+```python tests
+best_profit([1, 2, 3, 0, 2]) ==> 3
+best_profit([5, 4, 3]) ==> 0
+best_profit([]) ==> 0
+best_profit([1, 4]) ==> 3
+best_profit([1, 5, 2, 9]) ==> 8
+best_profit([1, 5, 3, 2, 9]) ==> 11
+```
+```python solution
+def best_profit(prices):
+    # Best cash at the end of the day in each situation.
+    holding, sold, free = float("-inf"), float("-inf"), 0
+    for p in prices:
+        holding, sold, free = (
+            max(holding, free - p),     # keep, or buy
+            holding + p,                # sold today
+            max(free, sold),            # nothing held, may buy tomorrow
+        )
+    return max(sold, free, 0)
+```
+> talk: What are the states? :: Holding a share, sold today, and free to buy. Each day moves between them, so it takes O(n) time and O(1) memory.
+
+## problem best-chain | Best connected chain
+`root` is a binary tree of profit figures, some negative. A chain is any set of nodes joined parent to child, without branching back. It may go up through a node and down its other side. Write `best_chain(root)` that returns the largest total of any chain with at least one node. The tree has at least one node.
+> track: algo
+> minutes: 25
+```python setup
+class Tree:
+    def __init__(self, value, left=None, right=None):
+        self.value, self.left, self.right = value, left, right
+```
+```python starter
+# Tree(value, left, right) is ready to use.
+def best_chain(root):
+    pass
+```
+```python tests
+best_chain(Tree(1, Tree(2), Tree(3))) ==> 6
+best_chain(Tree(-10, Tree(9), Tree(20, Tree(15), Tree(7)))) ==> 42
+best_chain(Tree(-3)) ==> -3
+best_chain(Tree(5, Tree(-2), Tree(-1))) ==> 5
+best_chain(Tree(2, Tree(-1, Tree(4)))) ==> 5
+```
+```python solution
+def best_chain(root):
+    best = float("-inf")
+
+    def down(node):
+        """Best chain that starts here and only goes down."""
+        nonlocal best
+        if node is None:
+            return 0
+        left = max(down(node.left), 0)       # leave out a losing side
+        right = max(down(node.right), 0)
+        best = max(best, node.value + left + right)
+        return node.value + max(left, right)
+
+    down(root)
+    return best
+```
+> talk: Why return something different from what you record? :: A chain that bends at this node can't go on to the parent. So I record the bent total, but pass up only the better single side.

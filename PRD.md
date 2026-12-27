@@ -1,6 +1,6 @@
 # Thirty Days of Python: product requirements
 
-Status: version 1 in progress. Last updated 27 December 2026.
+Status: all 30 days written, ready for first use. Last updated 27 December 2026.
 
 ## Goal
 
@@ -67,7 +67,6 @@ Left out on purpose: web frameworks, GUI programming, packaging, metaclasses, de
 
 ### Later
 
-- Days 21 to 30, and algorithm problems in the mock tests.
 - Longer mock tests modelled on specific hedge fund assessments.
 - Offline use.
 

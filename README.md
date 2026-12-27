@@ -2,7 +2,7 @@
 
 Thirty days of Python for risk and software engineering interviews. Each day has short slides, a quiz, a few problems and a project, all checked in the browser. Nothing to install.
 
-Days 1 to 20 are written. Days 21 to 30 (algorithms) are planned. See [PRD.md](PRD.md).
+All 30 days are written: core Python, risk and data, then interview algorithms. See [PRD.md](PRD.md).
 
 ## Run it on your computer
 

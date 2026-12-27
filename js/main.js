@@ -282,11 +282,11 @@ function flash(queue) {
 }
 
 /* ---------- Mock test ---------- */
-const TRACKS = {core: 'Core Python', risk: 'Risk and data'};
+const TRACKS = {core: 'Core Python', risk: 'Risk and data', algo: 'Algorithms'};
 function mockHome() {
   const past = Object.entries(items).filter(([k]) => k.startsWith('mock:')).sort((a, b) => b[0].localeCompare(a[0]));
   page(`<div class="wrap narrow"><h1>Mock test</h1><p>Timed problems that don't appear in the lessons. No hints, and you see only the first two tests until you hand it in, as in a real assessment.</p>
-    <form id="mk"><fieldset><legend>Topic</legend>${Object.entries(TRACKS).map(([k, v], i) => `<label><input type="radio" name="track" value="${k}" ${i ? '' : 'checked'}> ${v} <small>(after day ${i ? 20 : 10})</small></label>`).join('')}</fieldset>
+    <form id="mk"><fieldset><legend>Topic</legend>${Object.entries(TRACKS).map(([k, v], i) => `<label><input type="radio" name="track" value="${k}" ${i ? '' : 'checked'}> ${v} <small>(after day ${(i + 1) * 10})</small></label>`).join('')}</fieldset>
     <fieldset><legend>Length</legend><label><input type="radio" name="n" value="2" checked> 2 problems</label><label><input type="radio" name="n" value="4"> 4 problems</label></fieldset>
     <button class="btn">Start the clock</button></form>
     ${past.length ? `<h2>Past tests</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Topic</th><th>Solved</th><th>Time used</th></tr></thead><tbody>${past.map(([k, m]) =>
