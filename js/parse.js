@@ -1,23 +1,41 @@
 // Turns a lesson's Markdown into data. Also used by tests/check_content.mjs.
-export function parseLesson(text) {
-  const lesson = {slides: [], quiz: [], problems: [], cards: [], sheet: '', setup: ''};
+function splitFile(text) {
   const [, head, body] = text.replace(/\r/g, '').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const fields = {}, sections = [];
   for (const line of head.split('\n')) {
     const i = line.indexOf(':');
-    lesson[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    fields[line.slice(0, i).trim()] = line.slice(i + 1).trim();
   }
-  if (lesson.video) {
-    const [id, title] = lesson.video.split('|').map(s => s.trim());
-    lesson.video = {id, title};
-  }
-
   // Split on "## " headings that are outside code fences.
-  const sections = [];
   let fence = false;
   for (const line of body.split('\n')) {
     if (line.startsWith('```')) fence = !fence;
     if (!fence && line.startsWith('## ')) sections.push({head: line.slice(3).trim(), lines: []});
     else sections.at(-1)?.lines.push(line);
+  }
+  return {fields, sections};
+}
+
+// A bigger project: a brief, stages to tick off, extras and interview questions.
+export function parseProject(text) {
+  const {fields, sections} = splitFile(text), p = {brief: '', stages: [], stretch: '', talk: [], ...fields};
+  p.files = (fields.files ?? '').split(',').map(f => f.trim()).filter(Boolean);
+  for (const {head, lines} of sections) {
+    const src = lines.join('\n').trim(), [, kind, title] = head.match(/^(\w+):?\s*(.*)$/);
+    if (kind === 'stage') p.stages.push({title, text: src});
+    else if (kind === 'talk') p.talk = lines.filter(l => l.startsWith('- ')).map(l => { const [q, a] = l.slice(2).split(' :: '); return {q, a}; });
+    else if (kind === 'brief' || kind === 'stretch') p[kind] = src;
+    else throw new Error(`Unknown section "${head}"`);
+  }
+  return p;
+}
+
+export function parseLesson(text) {
+  const {fields, sections} = splitFile(text);
+  const lesson = {slides: [], quiz: [], problems: [], cards: [], sheet: '', setup: '', ...fields};
+  if (lesson.video) {
+    const [id, title] = lesson.video.split('|').map(s => s.trim());
+    lesson.video = {id, title};
   }
 
   for (const {head, lines} of sections) {

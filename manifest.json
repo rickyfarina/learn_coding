@@ -1,2 +1,2 @@
-{"name": "Python in 30", "short_name": "Python 30", "start_url": "./", "display": "standalone", "background_color": "#1f5688", "theme_color": "#1f5688",
+{"name": "Learn Python", "short_name": "Learn Python", "start_url": "./", "display": "standalone", "background_color": "#1f5688", "theme_color": "#1f5688",
  "icons": [{"src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"}]}

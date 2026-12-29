@@ -40,7 +40,7 @@ print(root.left.right.value, root.right.left)
 ## slide: Most answers are three lines
 Ask: **if I had the answer for the left side and the right side, how would I combine them?** Then handle the empty tree.
 
-That is recursion from day 25, and it solves most tree questions. Each node is visited once, so it's O(n).
+That is recursion from day 29, and it solves most tree questions. Each node is visited once, so it's O(n).
 
 ```python
 def size(node):

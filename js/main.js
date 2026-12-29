@@ -1,4 +1,4 @@
-import {days, mock, phases, loadContent, dayByN} from './content.js';
+import {days, mock, phases, projects, loadContent, dayByN, dayById, projectById} from './content.js';
 import {get, set, items, settings, saveSettings, mergeIn, onChange, today} from './store.js';
 import * as P from './progress.js';
 import {esc, md, mdi, highlight, makeEditor, textOf, setText} from './editor.js';
@@ -17,20 +17,22 @@ let keys = null;                // keyboard handler of the current page
 const page = (html, title) => {
   leave(); leave = () => {}; keys = null;
   main.innerHTML = html;
-  document.title = title ? `${title} | Python in 30` : 'Python in 30';
+  document.title = title ? `${title} | Learn Python` : 'Learn Python';
 };
 
 /* ---------- Days ---------- */
 function home() {
   const now = P.currentDay(), written = days.filter(d => d.ready), done = written.filter(P.isDone).length;
   const cards = P.dueCards().length, code = P.dueCode().length, week = P.weekCount();
-  const next = now && P.nextStep(now);
+  const next = now && P.nextStep(now), due = P.dueProject();
   page(`<section class="field hero"><div class="wrap">
       <div class="lead">
-        <h1>${now ? `Day ${now.n}: ${esc(now.title)}` : 'Every written day is finished'}</h1>
+        ${due ? `<h1>${due.n ? `Project ${due.n}: ` : ''}${esc(due.title)}</h1><p>${esc(due.summary)} You've finished the days it needs.</p>
+          <div class="row"><a class="btn sun" href="#/project/${due.id}">${P.stagesDone(due) ? 'Continue the project' : 'Open the project'}</a>${now ? `<a class="btn ghost" href="${next.href}">Carry on with Day ${now.n}</a>` : ''}</div>`
+        : `<h1>${now ? `Day ${now.n}: ${esc(now.title)}` : 'Every day and project is finished'}</h1>
         ${now ? `<p>${next.why || esc(now.summary)}</p><div class="row"><a class="btn sun" href="${next.href}">${esc(next.label)}</a>
           ${P.quizPassed(now) ? '' : `<a class="btn ghost" href="#/day/${now.n}/quiz">I know this, test me</a>`}</div>`
-        : '<p>Keep your review queue clear and take a mock test each week.</p><div class="row"><a class="btn sun" href="#/mock">Take a mock test</a></div>'}
+        : '<p>Keep your review queue clear and take a mock test each week.</p><div class="row"><a class="btn sun" href="#/mock">Take a mock test</a></div>'}`}
       </div>
       <dl class="tally">
         <div><dt>Days finished</dt><dd>${done}<small> of ${days.length}</small></dd></div>
@@ -43,11 +45,39 @@ function home() {
       const mine = days.slice(f.from - 1, f.to), n = mine.filter(P.isDone).length;
       return `<div><h2>${f.name}</h2><p class="when">Days ${f.from} to ${f.to}</p><p>${f.about}</p>
         <div class="meter" role="img" aria-label="${n} of ${mine.length} finished"><i style="width:${n / mine.length * 100}%"></i></div></div>`;
-    }).join('')}</section>`);
+    }).join('')}</section>
+    <section class="wrap plan"><h2>When to build the bigger projects</h2>${planTable()}</section>`);
   const box = $('#snake'), ro = new ResizeObserver(() => drawSnake(box));
   ro.observe(box.parentElement);
   drawSnake(box);
   leave = () => ro.disconnect();
+}
+
+/* ---------- Bigger projects ---------- */
+const PLAN = [['1 to 3', 1, 11], ['6 and 7', 12, 16], ['10 and 11', 17, 21], ['14 and 15', 22, 24], ['18 and 19', 25, 29], ['22 to 24', 30, 36]];
+const status = p => { const n = P.stagesDone(p); return P.projectDone(p) ? 'Finished' : n ? `${n} of ${p.stages.length} stages done` : P.projectReady(p) ? 'Ready to start' : `After day ${dayById(p.after).n}`; };
+const planTable = () => `<p class="lede">This spreads everything over 26 weeks at about 5 hours a week. Build a project as soon as you reach it, while the material is fresh. If you move faster, go by the days and ignore the weeks.</p>
+  <ol class="route">${PLAN.map(([weeks, from, to], i) => { const p = projects[i + 1];
+    return `<li><p class="when">Weeks ${weeks}</p><p>Days ${from} to ${to}</p></li><li class="build ${P.projectDone(p) ? 'done' : ''}"><p class="when">Weeks ${p.weeks}</p><p><a href="#/project/${p.id}">Project ${p.n}: ${esc(p.title)}</a><small>${status(p)}</small></p></li>`; }).join('')}</ol>`;
+
+function projectList() {
+  page(`<div class="wrap narrow"><h1>Projects</h1><p>These are larger programs that you build on your laptop, each in its own GitHub repo. You get the brief, the stages, and the numbers your program should produce. You don't get a finished solution, because the design is what you're practising.</p>
+    <p>They need blocks of two to three hours, so weekends suit them best. On other days, keep up your reviews, about 10 minutes at a time. Don't start new days until the project's stages are done.</p>
+    ${projects.map(p => `<a class="proj" href="#/project/${p.id}"><h2>${p.n ? `<span>${p.n}</span> ` : ''}${esc(p.title)}</h2><p>${esc(p.summary)}</p><p class="when">${status(p)}. ${p.hours} hours.</p></a>`).join('')}</div>`, 'Projects');
+}
+
+function projectPage(p) {
+  page(`<div class="wrap narrow project"><p class="when"><a href="#/projects">All projects</a></p><h1>${p.n ? `Project ${p.n}: ` : ''}${esc(p.title)}</h1>
+    <p class="when">Best after day ${dayById(p.after).n}, in week${/\D/.test(p.weeks) ? 's' : ''} ${p.weeks}. About ${p.hours} hours.</p>
+    ${md(p.brief)}
+    ${p.files.length ? `<h2>Files</h2><p>All names and prices in them are invented.</p><div class="row">${p.files.map(f => `<a class="btn quiet" href="content/projects/data/${f}" download>${f}</a>`).join('')}</div>` : ''}
+    <h2>Stages</h2>${p.stages.map((s, i) => `<section class="stage"><h3>${i + 1}. ${esc(s.title)}</h3>${md(s.text)}
+      <div class="row"><label class="tick"><input type="checkbox" data-stage="${i}" ${P.stageDone(p, i) ? 'checked' : ''}> Stage finished</label><button class="btn quiet small" data-help="${i}">Ask about this stage</button></div></section>`).join('')}
+    ${p.stretch ? `<h2>If you want to go further</h2>${md(p.stretch)}` : ''}
+    <h2>Questions you should be able to answer</h2>${p.talk.map(t => `<details><summary>${mdi(t.q)}</summary><p>${mdi(t.a)}</p></details>`).join('')}</div>`, p.title);
+  $$('[data-stage]').forEach(b => b.onchange = () => P.setStage(p, +b.dataset.stage, b.checked));
+  $$('[data-help]').forEach(b => b.onclick = () => { const s = p.stages[b.dataset.help];
+    openAsk('this stage', `I'm building a project on my laptop: "${p.title}".\n\n${p.brief}\n\nThe stage I'm on: ${s.title}\n${s.text}`, ['How should I start?', 'My numbers don\'t match. How do I find out why?', 'Explain the ideas behind this stage', 'Review my plan before I write code']); });
 }
 
 /* ---------- One day ---------- */
@@ -286,7 +316,7 @@ const TRACKS = {core: 'Core Python', risk: 'Risk and data', algo: 'Algorithms'};
 function mockHome() {
   const past = Object.entries(items).filter(([k]) => k.startsWith('mock:')).sort((a, b) => b[0].localeCompare(a[0]));
   page(`<div class="wrap narrow"><h1>Mock test</h1><p>Timed problems that don't appear in the lessons. No hints, and you see only the first two tests until you hand it in, as in a real assessment.</p>
-    <form id="mk"><fieldset><legend>Topic</legend>${Object.entries(TRACKS).map(([k, v], i) => `<label><input type="radio" name="track" value="${k}" ${i ? '' : 'checked'}> ${v} <small>(after day ${(i + 1) * 10})</small></label>`).join('')}</fieldset>
+    <form id="mk"><fieldset><legend>Topic</legend>${Object.entries(TRACKS).map(([k, v], i) => `<label><input type="radio" name="track" value="${k}" ${i ? '' : 'checked'}> ${v} <small>(after day ${phases[i].to})</small></label>`).join('')}</fieldset>
     <fieldset><legend>Length</legend><label><input type="radio" name="n" value="2" checked> 2 problems</label><label><input type="radio" name="n" value="4"> 4 problems</label></fieldset>
     <button class="btn">Start the clock</button></form>
     ${past.length ? `<h2>Past tests</h2><div class="scroll"><table><thead><tr><th>Date</th><th>Topic</th><th>Solved</th><th>Time used</th></tr></thead><tbody>${past.map(([k, m]) =>
@@ -351,7 +381,7 @@ function settingsPage() {
   page(`<div class="wrap narrow"><h1>Sync</h1><p id="state" class="why ${sync.state.ok ? '' : 'bad'}">${esc(sync.state.text)}</p>
     ${settings.token ? '<div class="row"><button class="btn" id="now">Sync now</button><button class="btn quiet" id="off">Turn off on this device</button></div>' : `
     <p>Progress saves in this browser. To carry it between your laptop and phone, let the app keep a copy in a secret Gist on your GitHub account. Do this once on each device.</p>
-    <ol class="guide"><li>Open <a href="https://github.com/settings/tokens/new?scopes=gist&description=Python%20in%2030" target="_blank" rel="noopener">GitHub's new token page</a>. The <b>gist</b> box is already ticked. Leave every other box empty.</li>
+    <ol class="guide"><li>Open <a href="https://github.com/settings/tokens/new?scopes=gist&description=Learn%20Python%20progress" target="_blank" rel="noopener">GitHub's new token page</a>. The <b>gist</b> box is already ticked. Leave every other box empty.</li>
       <li>Pick an expiration, press <b>Generate token</b>, and copy it.</li><li>Paste it here.</li></ol>
     <form id="tok"><label for="token">GitHub token</label><input id="token" type="password" autocomplete="off" required placeholder="ghp_..."><button class="btn">Turn on sync</button></form>
     <p class="when">The token stays in this browser and goes only to GitHub. A secret Gist is unlisted, not private: anyone who had its link could read your progress.</p>`}
@@ -380,7 +410,9 @@ function route() {
     else if (c === 'code') p ? solve(day, p) : problems(day);
     else if (c === 'sheet') sheet(day);
     else slides(day, d ? +d - 1 : undefined);
-  } else if (a === 'review') { nav = a; review(); }
+  } else if (a === 'project' && projectById(b)) { nav = 'projects'; projectPage(projectById(b)); }
+  else if (a === 'projects') { nav = a; projectList(); }
+  else if (a === 'review') { nav = a; review(); }
   else if (a === 'mock') { nav = a; mockHome(); }
   else if (a === 'sheets') { nav = a; sheets(); }
   else if (a === 'settings') { nav = a; settingsPage(); }

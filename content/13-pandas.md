@@ -101,7 +101,7 @@ print((df["qty"] * df["price"]).abs().sum())
 - [x] At least one value isn't a clean number
 - [ ] The file is too large
 - [ ] The prices have decimals
-> One "n/a" or "1,250" turns the whole column into text. Day 13 covers the fix.
+> One "n/a" or "1,250" turns the whole column into text. Day 14 covers the fix.
 
 ## problem longs | Long positions
 Write `long_book(df)` that returns the tickers with a positive quantity as a list, ordered by market value (`qty * price`), largest first. Don't add columns to the table you were given.

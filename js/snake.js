@@ -1,12 +1,12 @@
 // The day map: a snake whose body fills in up to the current day.
-import {days} from './content.js';
+import {days, projects} from './content.js';
 import {isDone, isStarted, currentDay} from './progress.js';
 import {esc} from './editor.js';
 
 export function drawSnake(box) {
   const width = box.clientWidth;
   if (!width) return;
-  const cols = width >= 620 ? 5 : 3, rowH = width >= 620 ? 124 : 116, thick = width >= 620 ? 42 : 36;
+  const cols = width >= 620 ? 5 : 3, rowH = width >= 620 ? 124 : 130, thick = width >= 620 ? 42 : 36;
   const bend = width >= 620 ? 46 : 26, pad = bend + thick / 2 + 6, top = 44;
   const dx = (width - pad * 2) / (cols - 1), rows = Math.ceil(days.length / cols);
   const at = i => { const r = Math.floor(i / cols), c = i % cols; return {x: r % 2 ? width - pad - c * dx : pad + c * dx, y: top + r * rowH, dir: r % 2 ? -1 : 1}; };
@@ -38,7 +38,8 @@ export function drawSnake(box) {
     const p = at(i), cls = !d.ready ? 'soon' : isDone(d) ? 'done' : i === head ? 'now' : isStarted(d) ? 'begun' : '';
     const c = i % cols, side = c === 0 ? p.dir : c === cols - 1 ? -p.dir : 0;   // labels in the outer columns lean inward, clear of the bends
     const state = !d.ready ? ', not written yet' : isDone(d) ? ', finished' : i === head ? ', up next' : isStarted(d) ? ', started' : '';
-    const inner = `<i style="height:${thick}px;line-height:${thick}px">${i === head ? '' : isDone(d) ? '✓' : d.n}</i><span>${i === head ? `<b>Day ${d.n}</b> ` : ''}${esc(d.title)}</span><em class="sr">${state}</em>`;
+    const build = projects.find(p => p.n && p.after === d.id);
+    const inner = `<i style="height:${thick}px;line-height:${thick}px">${i === head ? '' : isDone(d) ? '✓' : d.n}</i><span>${i === head ? `<b>Day ${d.n}</b> ` : ''}${esc(d.title)}</span>${build ? `<u>${cols === 3 ? "Project" : "then project"} ${build.n}</u>` : ''}<em class="sr">${state}</em>`;
     return `<li class="${cls}${side > 0 ? ' west' : side < 0 ? ' east' : ''}" style="left:${p.x}px;top:${p.y - thick / 2}px;width:${cols === 3 ? (side ? 88 : 76) : Math.min(dx - 14, 150)}px">${d.ready ? `<a href="#/day/${d.n}">${inner}</a>` : `<div>${inner}</div>`}</li>`;
   }).join('')}</ol>`;
 }

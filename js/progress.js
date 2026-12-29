@@ -1,6 +1,6 @@
 // The rules: what counts as finished, what comes next, what is due for review.
 import {items, get, set, today, logWork} from './store.js';
-import {days} from './content.js';
+import {days, projects} from './content.js';
 
 export const PASS = 0.75;
 const CARD_STEPS = [1, 3, 7, 16, 35, 70], CODE_STEPS = [3, 10, 30];
@@ -11,6 +11,16 @@ export const quizPassed = day => (get('quiz:' + day.id).best ?? 0) >= PASS;
 export const isDone = day => day.ready && quizPassed(day) && !!ex(day, project(day)).cleanAt;
 export const isStarted = day => day.ready && ['day:', 'quiz:'].some(k => items[k + day.id]) || (day.problems ?? []).some(p => ex(day, p).attempts);
 export const currentDay = () => days.find(d => d.ready && !isDone(d));
+
+// Bigger projects, built on the laptop. The learner ticks off each stage.
+const stageKey = (p, i) => `build:${p.id}/${i}`;
+export const stageDone = (p, i) => !!get(stageKey(p, i)).done;
+export const setStage = (p, i, done) => { if (done && !stageDone(p, i)) logWork(); set(stageKey(p, i), {done}); };
+export const stagesDone = p => p.stages.filter((_, i) => stageDone(p, i)).length;
+export const projectDone = p => stagesDone(p) === p.stages.length;
+// Recommended once every day up to its place in the plan is finished.
+export const projectReady = p => days.slice(0, days.findIndex(d => d.id === p.after) + 1).every(isDone);
+export const dueProject = () => projects.find(p => projectReady(p) && !projectDone(p));
 
 // The single most useful next step for a day.
 export function nextStep(day) {

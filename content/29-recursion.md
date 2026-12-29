@@ -72,7 +72,7 @@ print(subsets(["A", "B", "C"]))
 ## slide: Don't solve the same thing twice
 This Fibonacci calls itself twice each time and repeats the same work, which is O(2ⁿ). Remembering answers makes it O(n). That is **memoisation**, and `@cache` does it for you.
 
-It leads straight to dynamic programming on day 30.
+It leads straight to dynamic programming on day 34.
 
 ```python
 from functools import cache

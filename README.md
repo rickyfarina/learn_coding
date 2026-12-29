@@ -1,8 +1,8 @@
-# Python in 30
+# Learn Python
 
-Thirty days of Python for risk and software engineering interviews. Each day has short slides, a quiz, a few problems and a project, all checked in the browser. Nothing to install.
+Python for risk and software engineering interviews: 36 study days and six larger projects. Each day has short slides, a quiz, a few problems and a project, all checked in the browser. Nothing to install.
 
-All 30 days are written: core Python, risk and data, then interview algorithms. See [PRD.md](PRD.md).
+The days cover core Python, risk and data, then interview algorithms. The projects are built on your own computer, with briefs in `content/projects/`. See [PRD.md](PRD.md).
 
 ## Run it on your computer
 

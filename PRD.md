@@ -1,6 +1,6 @@
-# Thirty Days of Python: product requirements
+# Learn Python: product requirements
 
-Status: all 30 days written, ready for first use. Last updated 27 December 2026.
+Status: 36 days and six larger projects written. Last updated 29 December 2026.
 
 ## Goal
 
@@ -45,9 +45,26 @@ A "day" is one study session, or a few. It is not a calendar deadline.
 
 | Days | Phase | Topics |
 | --- | --- | --- |
-| 1 to 10 | Core Python | numbers, strings, loops, lists, dictionaries, functions, comprehensions, errors, classes, speed |
-| 11 to 20 | Risk and data | NumPy, pandas, cleaning, grouping, reconciling, time series, SQL (two days), portfolio risk, VaR |
-| 21 to 30 | Interview algorithms | two pointers, sliding window, stacks, binary search, recursion, linked lists, trees, graphs, heaps, dynamic programming |
+| 1 to 11 | Core Python | numbers, strings, loops, lists, dictionaries, functions, comprehensions, errors, classes, speed, files and tests |
+| 12 to 24 | Risk and data | NumPy, pandas (five days), returns, SQL (three days), portfolio risk, VaR, probability by simulation |
+| 25 to 36 | Interview algorithms | two pointers, sliding window, stacks, binary search, recursion, linked lists, trees, graphs, heaps, dynamic programming (two days), mixed practice |
+
+The number of days follows the topics. Extra days went where timed tests are hardest: pandas, SQL, dynamic programming, probability, and choosing the right pattern without being told.
+
+## Larger projects
+
+The project at the end of a day is a short exercise. These are complete programs, built on a laptop in their own repositories. Each has a brief, stages, and the numbers the program should produce. There is no published solution.
+
+| After day | Project | Weeks |
+| --- | --- | --- |
+| 11 | Laptop setup, then a trade ledger | 4 and 5 |
+| 16 | Reconciliation tool | 8 and 9 |
+| 21 | Market database | 12 and 13 |
+| 24 | Risk report | 16 and 17 |
+| 29 | Strategy backtester | 20 and 21 |
+| 36 | Exchange simulator | 25 and 26 |
+
+The weeks assume about 5 hours a week over six months. The home page recommends a project once the days before it are finished. It can be skipped.
 
 Left out on purpose: web frameworks, GUI programming, packaging, metaclasses, decorators beyond recognising one, async, and machine learning.
 

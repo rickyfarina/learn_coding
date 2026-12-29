@@ -1,5 +1,5 @@
 // All progress lives in one flat object: key -> {t: last change, ...fields}.
-// Keys: day:<id>  quiz:<id>  ex:<day>/<problem>  card:<hash>  log:<date>  mock:<time>
+// Keys: day:<id>  quiz:<id>  ex:<day>/<problem>  card:<hash>  log:<date>  mock:<time>  build:<project>/<stage>
 const KEY = 'python30.progress', DRAFTS = 'python30.settings';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export let items = read(KEY, {});

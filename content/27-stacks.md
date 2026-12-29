@@ -75,7 +75,7 @@ print(days_until_higher([50, 48, 45, 49, 52]))
 ## slide: First in, first out
 A queue serves in order of arrival. Use `collections.deque`: `append` at the back, `popleft` at the front, both O(1). A list's `pop(0)` is O(n).
 
-Queues handle jobs in turn, and they drive **breadth-first search** on days 27 and 28.
+Queues handle jobs in turn, and they drive **breadth-first search** on days 31 and 32.
 
 ```python
 from collections import deque

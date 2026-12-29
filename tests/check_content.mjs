@@ -1,7 +1,7 @@
 // Checks every lesson with real Python: node tests/check_content.mjs
-import {readFileSync} from 'node:fs';
+import {readFileSync, existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {parseLesson} from '../js/parse.js';
+import {parseLesson, parseProject} from '../js/parse.js';
 const root = new URL('../', import.meta.url), read = f => readFileSync(new URL(f, root), 'utf8');
 const list = JSON.parse(read('content/days.json'));
 const lessons = list.filter(d => d.file).map(d => ({file: d.file, ...parseLesson(read('content/' + d.file))}));
@@ -33,6 +33,14 @@ for (const l of lessons) {
     jobs.push({kind: 'solution', where, setup: p.setup, code: p.solution, tests: p.tests});
     jobs.push({kind: 'starter', where, setup: p.setup, code: p.starter, tests: p.tests});
   }
+}
+list.forEach((d, i) => expect(+d.file.slice(0, 2) === i + 1, d.file, `file number is not day ${i + 1}`));
+for (const b of JSON.parse(read('content/projects/projects.json'))) {
+  const p = parseProject(read('content/projects/' + b.file));
+  expect(list.some(d => d.id === b.after), b.file, 'unknown day in "after"');
+  expect(p.title && p.summary && p.weeks && p.hours && p.brief && p.stages.length >= 4 && p.talk.length && p.talk.every(t => t.a), b.file, 'missing a part');
+  for (const s of p.stages) expect(s.text.includes('**Done when**'), b.file, `stage "${s.title}" has no finish line`);
+  for (const f of p.files) expect(existsSync(new URL('content/projects/data/' + f, root)), b.file, `${f} is missing`);
 }
 const py = `
 import sys, json

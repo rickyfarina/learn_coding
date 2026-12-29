@@ -40,6 +40,10 @@ main{outline:0;padding-bottom:72px}
 .snake i{display:block;font-style:normal;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}.snake span{display:block;margin-top:9px;text-wrap:balance}
 .snake .done i{color:#5c4300}.snake .soon{color:var(--on-soft)}.snake .soon>div{color:#a9c6df;font-weight:500}.snake .begun i{color:var(--sun)}
 .snake a:hover span{text-decoration:underline;text-underline-offset:3px}.snake .now b{display:block;color:var(--sun)}
+.snake u{display:block;white-space:nowrap;text-decoration:none;color:var(--sun);font-size:14px;margin-top:2px}
+.plan{padding-top:48px}.lede{max-width:66ch}.route{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;max-width:760px}.route li{margin:0;padding:12px 0}.route p{margin:0}.route .build{background:var(--sun-bg);border-radius:12px;padding:12px 18px}.route .build a{font-weight:700;color:var(--ink)}.route small{display:block;color:var(--soft)}.route .done small{color:var(--good)}
+.proj{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border-radius:16px;padding:20px 24px;margin-top:14px;transition:background-color .15s}.proj:hover{background:var(--line)}.proj h2{margin-bottom:.2em}.proj h2 span{color:var(--blue)}.proj p{margin-bottom:.3em}.proj .when{margin:0}
+.project h2{margin-top:1.6em}.stage{background:var(--panel);border-radius:16px;padding:4px 24px 8px;margin-top:16px}.stage h3{font-size:20px;margin-top:.9em}.stage :not(pre)>code{background:var(--bg)}.stage .btn.quiet{background:var(--bg)}.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto}.tick input{width:22px;height:22px;accent-color:var(--btn)}
 .phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding-top:44px}.phases h2{margin-bottom:.1em}.phases .when{margin-bottom:.5em}
 .meter{height:10px;border-radius:5px;background:var(--panel);overflow:hidden}.meter i{display:block;height:100%;background:var(--sun);border-radius:5px}
 
@@ -95,7 +99,7 @@ dialog{border:0;border-radius:20px;padding:26px;width:min(560px,calc(100vw - 24p
 @media(max-width:900px){.split,.slide.two,.slide.end{grid-template-columns:minmax(0,1fr);gap:22px}.hero .wrap,.phases{grid-template-columns:minmax(0,1fr)}.phases{gap:30px}.tip{display:none}.deck{min-height:0;padding-top:26px}}
 @media(max-width:680px){
   body{font-size:16.500px}.wrap{padding-inline:18px}.bar{padding-inline:18px}main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-  .bar nav{position:fixed;inset:auto 0 0;background:var(--field);justify-content:space-around;padding:7px 6px calc(7px + env(safe-area-inset-bottom));gap:0}.bar nav a{font-size:14px;padding:12px 9px}
+  .bar nav{position:fixed;inset:auto 0 0;background:var(--field);justify-content:space-around;padding:7px 6px calc(7px + env(safe-area-inset-bottom));gap:0}.bar nav a{font-size:14px;padding:12px 8px}.route{gap:8px 14px}.route .build{padding:12px 14px}.stage{padding-inline:16px;margin-inline:-6px}.snake u{font-size:12.5px}
   .snake .west{transform:translateX(-10px)}.snake .east{transform:translateX(calc(-100% + 10px))}.snake :is(.west,.east) i{width:20px}.snake a,.snake li>div{font-size:13.5px}.tally{gap:26px}.tally dd{font-size:31px}.steps a{padding:11px 12px;font-size:15px}.steps{margin-inline:-18px;padding-inline:18px}.say{font-size:17px}.ed .cm-editor{font-size:16px}
   .decknav{position:sticky;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--bg);padding-block:8px;z-index:3}.dots button{width:22px}.dots [aria-current]::before{width:18px}#status{bottom:calc(78px + env(safe-area-inset-bottom))}.mockbar .wrap{gap:8px}.mockbar .btn{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

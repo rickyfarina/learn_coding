@@ -1,2 +1,2 @@
-{"name": "python-in-30", "private": true, "type": "module",
+{"name": "learn-python", "private": true, "type": "module",
  "scripts": {"start": "python3 -m http.server 8000", "check": "node tests/check_content.mjs"}}

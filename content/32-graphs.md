@@ -280,7 +280,7 @@ while todo:
 | --- | --- |
 | What can I reach? How many groups? | Either search |
 | Fewest steps | Breadth-first |
-| Cheapest route, different costs | Dijkstra (day 29) |
+| Cheapest route, different costs | Dijkstra (day 33) |
 | What order? Is there a cycle? | Topological sort |
 
 - Neighbours in a grid: `(r+1, c), (r-1, c), (r, c+1), (r, c-1)`. Check the edges of the grid first.

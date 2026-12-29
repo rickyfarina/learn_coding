@@ -1,0 +1,9 @@
+[
+ {"id": "setup", "after": "modules", "file": "0-setup.md"},
+ {"id": "ledger", "after": "modules", "file": "1-ledger.md"},
+ {"id": "recon", "after": "merge", "file": "2-recon.md"},
+ {"id": "marketdb", "after": "sql3", "file": "3-marketdb.md"},
+ {"id": "riskreport", "after": "simulation", "file": "4-riskreport.md"},
+ {"id": "backtester", "after": "recursion", "file": "5-backtester.md"},
+ {"id": "exchange", "after": "mixed", "file": "6-exchange.md"}
+]
