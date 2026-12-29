@@ -53,7 +53,7 @@ The number of days follows the topics. Extra days went where timed tests are har
 
 ## Larger projects
 
-The project at the end of a day is a short exercise. These are complete programs, built on a laptop in their own repositories. Each has a brief, stages, and the numbers the program should produce. There is no published solution.
+The project at the end of a day is a short exercise. These are complete programs, built on a laptop in their own repositories. Each has a brief, stages, and the numbers the program should produce. There is no published solution. No project needs outside data: sample files are included, or the program creates its own.
 
 | After day | Project | Weeks |
 | --- | --- | --- |

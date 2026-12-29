@@ -40,6 +40,8 @@ for (const b of JSON.parse(read('content/projects/projects.json'))) {
   expect(list.some(d => d.id === b.after), b.file, 'unknown day in "after"');
   expect(p.title && p.summary && p.weeks && p.hours && p.brief && p.stages.length >= 4 && p.talk.length && p.talk.every(t => t.a), b.file, 'missing a part');
   for (const s of p.stages) expect(s.text.includes('**Done when**'), b.file, `stage "${s.title}" has no finish line`);
+  expect(p.data || b.id === 'setup', b.file, 'does not say where its data comes from');
+  for (const f of p.files) expect(p.data.includes(f), b.file, `${f} is not explained`);
   for (const f of p.files) expect(existsSync(new URL('content/projects/data/' + f, root)), b.file, `${f} is missing`);
 }
 const py = `

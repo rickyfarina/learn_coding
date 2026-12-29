@@ -18,6 +18,21 @@ The rules:
 - **Unrealised** P&L is quantity × (closing price - average cost).
 - Fees are reported on their own line.
 
+## data
+**`trades.csv`**: 120 trades, one per row, in the order they happened. Four rows are broken on purpose.
+
+| Column | Meaning | Example |
+| --- | --- | --- |
+| id | Trade number | 1 |
+| date | Trade date | 2026-03-02 |
+| ticker | What was traded | ALFA |
+| side | `B` for buy, `S` for sell | S |
+| qty | Number of shares | 160 |
+| price | Price per share | 49.48 |
+| fee | Fee paid | 1.50 |
+
+**`closing_prices.csv`**: the last price of each of the five tickers, for unrealised P&L.
+
 ## stage: Load the trades
 Create the repo and the folders. Write `loader.py` with a function that returns the good trades and a list of problems, each with its line number and a reason. A bad row must never stop the program.
 
@@ -64,6 +79,7 @@ Say what it does, how to run it, how to run the tests, and the rules you used fo
 ## stretch
 - Support first in, first out (FIFO) costs as an option, and explain why the realised P&L differs while the total doesn't.
 - Accept trades that arrive out of order.
+- Write a script that makes a new random trade file of any size, and check that your two P&L routes still agree.
 - Save positions at the end of the day, and start the next day from them.
 
 ## talk

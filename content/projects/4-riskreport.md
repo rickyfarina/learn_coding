@@ -3,14 +3,19 @@ title: Risk report
 summary: Measure the risk of a portfolio three ways, stress it, and test whether your VaR can be trusted.
 weeks: 16 and 17
 hours: 10 to 12
-files: prices.csv, holdings.csv
+files: holdings.csv, prices_clean.csv
 ---
 ## brief
 Build the report a risk manager reads each morning: what we hold, how much we could lose, where the risk comes from, and what happens in a bad market. **Lead with this project in risk interviews.**
 
-Use the cleaned prices from your market database. Where a ticker has no price on a date, carry its last one forward. Use simple daily returns, and apply them to **today's** holdings. That is called historical simulation.
+Use prices **up to 2025-12-26**. Make that date a setting, since every risk report is "as of" some day. Where a ticker has no price on a date, carry its last one forward. Use simple daily returns, and apply them to **today's** holdings. That is called historical simulation.
 
 Losses are shown as positive numbers.
+
+## data
+**`holdings.csv`**: the portfolio, as `ticker` and `qty`. A negative quantity is a short position.
+
+**`prices_clean.csv`**: three years of daily prices for the same five stocks, with the bad rows already removed. If you built the market database, read from that. Either way you get the same numbers.
 
 ## stage: Exposure
 Value each holding at the latest close. Report net exposure (longs minus shorts), gross exposure (their sizes added up), and each position's share of gross.
@@ -61,7 +66,7 @@ Produce one HTML or PDF page: the headline numbers, one chart of daily P&L again
 **Done when** someone can tell you the biggest risk within 30 seconds of looking at it.
 
 ## stretch
-- Run it on real prices and a portfolio of your choice.
+- Run it on real prices and a portfolio you make up. Project 3 explains how to get prices for free.
 - Give recent days more weight, and see if the clusters shrink.
 - Add an option, revalue it for each past day, and see why multiplying by delta isn't enough for large moves.
 

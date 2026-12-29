@@ -3,7 +3,7 @@ title: Strategy backtester
 summary: Test a trading rule on past prices without fooling yourself.
 weeks: 20 and 21
 hours: 8 to 10
-files: prices.csv
+files: prices_clean.csv
 ---
 ## brief
 Build a program that runs a trading rule over past prices and reports what it would have made. Writing one is easy. Writing one that **doesn't lie** is what interviewers ask about.
@@ -12,10 +12,15 @@ These are the usual ways to fool yourself: using information from the future, fo
 
 The rule to start with: hold a stock while its 20-day average price is above its 100-day average, and otherwise hold cash.
 
+## data
+**`prices_clean.csv`**: three years of daily prices for five invented stocks, as `date`, `ticker`, `close` and `volume`, with the bad rows already removed. If you built the market database, read from that. Either way you get the same numbers.
+
+These prices are random, so **no rule can reliably beat them**. That's useful: if your backtest finds a great strategy here, it has a mistake in it.
+
 ## stage: Build the engine
 Separate two parts: a **strategy** is a function that takes prices and returns the wanted position for each day (0 or 1), and the **engine** turns positions and prices into results. Then you can try a new rule without touching the engine.
 
-Use the cleaned prices from project 3, with gaps carried forward. The signal is known at the close, so you hold it from the **next** day: `position.shift(1)`. Until there are 100 days of data, stay in cash.
+Use prices up to 2025-12-26, with gaps carried forward. The signal is known at the close, so you hold it from the **next** day: `position.shift(1)`. Until there are 100 days of data, stay in cash.
 
 **Done when** ECHO returns **1.25%** in total before costs, and buying and holding it returns **-12.30%**.
 
@@ -52,7 +57,8 @@ Split the data by date. Use the **first two years** to choose the best pair of a
 **Done when** the README shows both results side by side. The second is usually worse. Explaining why is worth more in an interview than a high number.
 
 ## stretch
-- Run your rule on 1,000 random price series with no pattern, and see how good the best one looks.
+- Make 1,000 random price series with the code from day 24, run your rule on each, and see how good the best one looks.
+- Run it on real prices. Project 3 explains how to get them for free.
 - Add a second strategy, such as buying after large falls.
 - Size positions by volatility, so that each contributes about the same risk.
 

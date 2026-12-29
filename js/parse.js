@@ -18,13 +18,13 @@ function splitFile(text) {
 
 // A bigger project: a brief, stages to tick off, extras and interview questions.
 export function parseProject(text) {
-  const {fields, sections} = splitFile(text), p = {brief: '', stages: [], stretch: '', talk: [], ...fields};
+  const {fields, sections} = splitFile(text), p = {brief: '', data: '', stages: [], stretch: '', talk: [], ...fields};
   p.files = (fields.files ?? '').split(',').map(f => f.trim()).filter(Boolean);
   for (const {head, lines} of sections) {
     const src = lines.join('\n').trim(), [, kind, title] = head.match(/^(\w+):?\s*(.*)$/);
     if (kind === 'stage') p.stages.push({title, text: src});
     else if (kind === 'talk') p.talk = lines.filter(l => l.startsWith('- ')).map(l => { const [q, a] = l.slice(2).split(' :: '); return {q, a}; });
-    else if (kind === 'brief' || kind === 'stretch') p[kind] = src;
+    else if (['brief', 'data', 'stretch'].includes(kind)) p[kind] = src;
     else throw new Error(`Unknown section "${head}"`);
   }
   return p;

@@ -3,14 +3,26 @@ title: Market database
 summary: Load three years of prices into a database, catch bad data, and answer questions in SQL.
 weeks: 12 and 13
 hours: 8 to 10
-files: prices.csv
+files: prices.csv, prices_update.csv
 ---
 ## brief
-Risk numbers are only as good as the prices behind them. Build a small database of daily prices with a loader that **catches errors before they get in**. Then answer questions with SQL. The next two projects read from it.
+Risk numbers are only as good as the prices behind them. Build a small database of daily prices with a loader that **catches errors before they get in**. Then answer questions with SQL. The next two projects can read from it.
 
-Start with the file provided, since its errors are planted and the answers are known. After that, add real prices.
+The errors in the files are planted, so the right answers are known.
 
 Use SQLite, which comes with Python as `sqlite3`. The whole database is one file.
+
+## data
+**`prices.csv`**: three years of daily prices for five invented stocks, 3,903 rows. Six rows are bad on purpose.
+
+| Column | Meaning | Example |
+| --- | --- | --- |
+| date | Trading day | 2023-01-02 |
+| ticker | Stock | ALFA |
+| close | Last price of the day | 50.35 |
+| volume | Shares traded that day | 57300 |
+
+**`prices_update.csv`**: the week after that, with the same columns. You need it in the last stage.
 
 ## stage: Design the tables
 Create a `prices` table with the date, ticker, close and volume. Make `(ticker, date)` the **primary key**, so the database itself refuses a second price for the same day. Add a `rejects` table for rows you refuse, with a reason.
@@ -22,7 +34,7 @@ Put the `CREATE TABLE` statements in a file named `schema.sql`.
 ## stage: Load and check
 Refuse a row, with its reason, if:
 
-- it's an exact repeat of another row
+- it's an exact repeat of another row **in the same file**
 - the close is missing, or not above 0
 - the close is more than **50%** above or below that ticker's last good close
 
@@ -48,14 +60,15 @@ Put each query in its own `.sql` file. Use SQL for all of the work, not pandas.
 
 **Done when** all five match.
 
-## stage: Add real prices
-Load a few real tickers into the same tables. The free `yfinance` package is the easiest source. It's unofficial and stops working now and then, so keep the download in its own file, and save what you get as a CSV.
+## stage: Add the next week
+New prices arrive all the time, and files often overlap. Load `prices_update.csv` with the **same** loader. It repeats the last day you already have, then adds five new days.
 
-Prices adjusted for splits and dividends are what you want for returns. Write in the README which kind you stored.
+A row that is already in the database with the same close isn't an error, so skip it quietly. Only a repeat within one file is a reject. If the close were different, someone corrected a price, and that should go to `rejects` for a person to look at.
 
-**Done when** one command updates the database with new days only. Look at the rejects table: did your 50% rule refuse anything that was real?
+**Done when** the file gives **24** new prices, **5** skipped rows and **1** reject (CHRL on 2025-12-30), and the table holds **3,921** prices.
 
 ## stretch
+- Add real prices. The free `yfinance` package downloads them without an account or a key: `python -m pip install yfinance`. It's unofficial and stops working now and then, so save what you get as a CSV and load that. Did your 50% rule refuse anything that was real?
 - Add a check for missing business days and for prices that don't move for five days.
 - Measure a slow query, add an index, and measure again.
 - Move it to PostgreSQL, which many firms use.

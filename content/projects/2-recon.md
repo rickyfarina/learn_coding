@@ -12,6 +12,13 @@ Use pandas. The broker's file is messy in the usual ways: other column names, st
 
 If you work or intern in operations, this is a project you can speak about from experience. Use only invented data like these files. **Never put your employer's data or code in a repo.**
 
+## data
+Both files list what each account holds. They should agree, and seven positions don't.
+
+**`our_positions.csv`** is clean: `account`, `ticker`, `qty` and `price`, such as `A01, ALFA, 340, 51.15`. A negative quantity is a short position.
+
+**`broker_positions.csv`** holds the same kind of information the way a broker might send it: `Acct`, `Symbol`, `Quantity` and `Mkt Price`, such as ` a06 , ALFA, (170), 51.15`.
+
 ## stage: Put both files in the same shape
 Write one cleaning function per source. Both must return the columns `account`, `ticker`, `qty` and `price`, with one row per account and ticker. Keep the mapping from the broker's column names in **one** place.
 

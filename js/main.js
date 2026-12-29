@@ -62,6 +62,7 @@ const planTable = () => `<p class="lede">This spreads everything over 26 weeks a
 
 function projectList() {
   page(`<div class="wrap narrow"><h1>Projects</h1><p>These are larger programs that you build on your laptop, each in its own GitHub repo. You get the brief, the stages, and the numbers your program should produce. You don't get a finished solution, because the design is what you're practising.</p>
+    <p><b>You don't need any data of your own.</b> Each project comes with its files, or creates its data itself.</p>
     <p>They need blocks of two to three hours, so weekends suit them best. On other days, keep up your reviews, about 10 minutes at a time. Don't start new days until the project's stages are done.</p>
     ${projects.map(p => `<a class="proj" href="#/project/${p.id}"><h2>${p.n ? `<span>${p.n}</span> ` : ''}${esc(p.title)}</h2><p>${esc(p.summary)}</p><p class="when">${status(p)}. ${p.hours} hours.</p></a>`).join('')}</div>`, 'Projects');
 }
@@ -70,14 +71,14 @@ function projectPage(p) {
   page(`<div class="wrap narrow project"><p class="when"><a href="#/projects">All projects</a></p><h1>${p.n ? `Project ${p.n}: ` : ''}${esc(p.title)}</h1>
     <p class="when">Best after day ${dayById(p.after).n}, in week${/\D/.test(p.weeks) ? 's' : ''} ${p.weeks}. About ${p.hours} hours.</p>
     ${md(p.brief)}
-    ${p.files.length ? `<h2>Files</h2><p>All names and prices in them are invented.</p><div class="row">${p.files.map(f => `<a class="btn quiet" href="content/projects/data/${f}" download>${f}</a>`).join('')}</div>` : ''}
+    ${p.data ? `<h2>Your data</h2>${p.files.length ? `<p>Everything you need is here. Put the files in a folder named <code>data</code> inside your project. All names and prices are invented.</p><div class="row">${p.files.map(f => `<a class="btn quiet" href="content/projects/data/${f}" download>${f}</a>`).join('')}</div>` : ''}${md(p.data)}` : ''}
     <h2>Stages</h2>${p.stages.map((s, i) => `<section class="stage"><h3>${i + 1}. ${esc(s.title)}</h3>${md(s.text)}
       <div class="row"><label class="tick"><input type="checkbox" data-stage="${i}" ${P.stageDone(p, i) ? 'checked' : ''}> Stage finished</label><button class="btn quiet small" data-help="${i}">Ask about this stage</button></div></section>`).join('')}
     ${p.stretch ? `<h2>If you want to go further</h2>${md(p.stretch)}` : ''}
     <h2>Questions you should be able to answer</h2>${p.talk.map(t => `<details><summary>${mdi(t.q)}</summary><p>${mdi(t.a)}</p></details>`).join('')}</div>`, p.title);
   $$('[data-stage]').forEach(b => b.onchange = () => P.setStage(p, +b.dataset.stage, b.checked));
   $$('[data-help]').forEach(b => b.onclick = () => { const s = p.stages[b.dataset.help];
-    openAsk('this stage', `I'm building a project on my laptop: "${p.title}".\n\n${p.brief}\n\nThe stage I'm on: ${s.title}\n${s.text}`, ['How should I start?', 'My numbers don\'t match. How do I find out why?', 'Explain the ideas behind this stage', 'Review my plan before I write code']); });
+    openAsk('this stage', `I'm building a project on my laptop: "${p.title}".\n\n${p.brief}\n\n${p.data}\n\nThe stage I'm on: ${s.title}\n${s.text}`, ['How should I start?', 'My numbers don\'t match. How do I find out why?', 'Explain the ideas behind this stage', 'Review my plan before I write code']); });
 }
 
 /* ---------- One day ---------- */

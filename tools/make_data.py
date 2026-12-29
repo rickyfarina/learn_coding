@@ -74,3 +74,28 @@ rows += [rows[100], rows[1200], rows[3000]]           # exact repeats
 rows.sort(key=lambda r: r[0])
 write("prices.csv", ["date", "ticker", "close", "volume"], rows)
 write("holdings.csv", ["ticker", "qty"], [["ALFA", 4000], ["BRVO", 1500], ["CHRL", -6000], ["DLTA", 900], ["ECHO", 2500]])
+
+# 3, last stage. The next five days, plus an overlap with the last day already sent
+levels = {t: float(next(r[2] for r in reversed(rows) if r[1] == t)) for t in TICKERS}
+update = [r for r in rows if r[0] == days[-1]]
+d = date.fromisoformat(days[-1])
+while len({r[0] for r in update}) < 6:
+    d += timedelta(days=1)
+    if d.weekday() < 5:
+        for t, (_, vol) in TICKERS.items():
+            levels[t] *= float(np.exp(rng.normal(0, vol / np.sqrt(252))))
+            update.append([d.isoformat(), t, f"{levels[t]:.2f}", int(rng.integers(50, 900)) * 100])
+update[13][2] = f"{float(update[13][2]) / 10:.2f}"    # decimal point in the wrong place
+write("prices_update.csv", ["date", "ticker", "close", "volume"], update)
+
+# 4 and 5. What prices.csv looks like after project 3, so those projects can be done alone
+clean, good = [], {}
+for r in rows:
+    price = float(r[2] or 0)
+    if price <= 0 or r in clean[-10:]:
+        continue
+    if r[1] in good and abs(price / good[r[1]] - 1) > .5:
+        continue
+    good[r[1]] = price
+    clean.append(r)
+write("prices_clean.csv", ["date", "ticker", "close", "volume"], clean)

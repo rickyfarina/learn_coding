@@ -11,6 +11,9 @@ It brings together heaps, dictionaries, classes and tests, and it leaves the des
 
 Use whole numbers for prices, in **cents**. Floats can make two equal prices differ, and then orders that should match don't.
 
+## data
+There's nothing to download. Your simulated traders create all the orders, using Python's `random` module with a fixed seed. That way, each run gives the same orders until you change the seed.
+
 ## stage: Design it on paper
 Before you write code, answer these in the README:
 
